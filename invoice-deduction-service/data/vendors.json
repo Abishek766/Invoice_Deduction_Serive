@@ -1,0 +1,50 @@
+[
+  {
+    "vendor_id": "V001",
+    "vendor_name": "ABC Technologies Pvt Ltd",
+    "gst_number": "27AABCT1234A1Z5",
+    "contact_details": {
+      "email": "accounts@abctech.com",
+      "phone": "+91-9876543210",
+      "address": "123 Tech Park, Mumbai"
+    },
+    "approval_status": "approved",
+    "authorized_representatives": ["Rajesh Kumar", "Priya Sharma"]
+  },
+  {
+    "vendor_id": "V002",
+    "vendor_name": "Global Office Supplies",
+    "gst_number": "27AAGOG1234B1Z2",
+    "contact_details": {
+      "email": "billing@globaloffice.in",
+      "phone": "+91-9123456780",
+      "address": "45 Business Bay, Pune"
+    },
+    "approval_status": "approved",
+    "authorized_representatives": ["Anil Deshmukh"]
+  },
+  {
+    "vendor_id": "V003",
+    "vendor_name": "DEMO - Sliced Invoices",
+    "gst_number": null,
+    "contact_details": {
+      "email": "admin@slicedinvoices.com",
+      "phone": null,
+      "address": "Suite 5A-1204, 123 Somewhere Street, Your City AZ 12345"
+    },
+    "approval_status": "approved",
+    "authorized_representatives": []
+  },
+  {
+    "vendor_id": "V004",
+    "vendor_name": "Liceria & Co.",
+    "gst_number": null,
+    "contact_details": {
+      "email": "hellosalitoremsite.com",
+      "phone": "+123-456-7890",
+      "address": "123 Anywhere St., Any City"
+    },
+    "approval_status": "approved",
+    "authorized_representatives": ["Avery Davis"]
+  }
+]
