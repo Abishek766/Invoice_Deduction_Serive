@@ -1,0 +1,74 @@
+[
+  {
+    "po_id": "PO001",
+    "vendor_id": "V001",
+    "po_number": "PO-2026-0001",
+    "po_date": "2026-01-15",
+    "status": "processing",
+    "total_amount": 150000.0,
+    "remaining_balance": 150000.0,
+    "tax_rate": 18.0,
+    "tax_amount": 27000.0
+  },
+  {
+    "po_id": "PO002",
+    "vendor_id": "V001",
+    "po_number": "PO-2026-0002",
+    "po_date": "2026-02-02",
+    "status": "partially_completed",
+    "total_amount": 80000.0,
+    "remaining_balance": 15000.0,
+    "tax_rate": 18.0,
+    "tax_amount": 14400.0
+  },
+  {
+    "po_id": "PO003",
+    "vendor_id": "V002",
+    "po_number": "PO-2026-0003",
+    "po_date": "2026-03-10",
+    "status": "completed",
+    "total_amount": 50000.0,
+    "remaining_balance": 0.0,
+    "tax_rate": 18.0,
+    "tax_amount": 9000.0
+  },
+  {
+    "po_id": "PO004",
+    "vendor_id": "V003",
+    "po_number": "12345",
+    "po_date": "2026-11-01",
+    "status": "completed",
+    "total_amount": 93.5,
+    "remaining_balance": 0.0,
+    "tax_rate": 10.0,
+    "tax_amount": 8.5,
+    "updated_at": "2026-12-18T09:28:21.398797+00:00",
+    "updated_by": "system"
+  },
+  {
+    "po_id": "PO005",
+    "vendor_id": "V003",
+    "po_number": "63831",
+    "po_date": "2026-12-01",
+    "status": "completed",
+    "total_amount": 93.5,
+    "remaining_balance": 0.0,
+    "tax_rate": 10.0,
+    "tax_amount": 8.5,
+    "updated_at": "2026-12-18T09:55:10.487677+00:00",
+    "updated_by": "system"
+  },
+  {
+    "po_id": "PO006",
+    "vendor_id": "V004",
+    "po_number": "1234",
+    "po_date": "2030-08-12",
+    "status": "processing",
+    "total_amount": 4860.0,
+    "remaining_balance": 4860.0,
+    "tax_rate": 6.5,
+    "tax_amount": 340.0,
+    "created_at": "2026-12-18T12:00:00.000000+00:00",
+    "created_by": "system"
+  }
+]

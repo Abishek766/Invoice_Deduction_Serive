@@ -1,0 +1,516 @@
+openapi: 3.0.3
+info:
+  title: Invoice Processing API
+  version: 1.0.0
+  description: |
+    Assignment-level API documentation for the invoice processing workflow.
+
+    The `POST /processing_invoice` operation supports three flows. In Swagger UI,
+    select a flow from the request body's `oneOf` selector:
+    - `invoice_extraction`: upload and process a new invoice.
+    - `retry`: resume the failed stage using the existing `request_id`.
+    - `review`: resume processing from the supplied `processing_stage` after review.
+
+    HTTP 210 is used here as a project-specific response code for a completed
+    processing attempt that produces a business outcome such as rejection or
+    human review. It is not a standard HTTP status code.
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+tags:
+  - name: Invoice Processing
+  - name: Processing Status
+  - name: Deduction
+paths:
+  /processing_invoice:
+    post:
+      tags: [Invoice Processing]
+      summary: Process a new invoice, retry a failed stage, or resume after review
+      description: |
+        Choose `invoice_extraction`, `retry`, or `review` in the request body schema selector.
+        The backend creates a `request_id` for a fresh request. Retry and review
+        use an existing `request_id`.
+      operationId: processingInvoice
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/InvoiceExtractionRequest'
+                - $ref: '#/components/schemas/RetryInvoiceRequest'
+                - $ref: '#/components/schemas/ReviewInvoiceRequest'
+              discriminator:
+                propertyName: source_type
+                mapping:
+                  invoice_extraction: '#/components/schemas/InvoiceExtractionRequest'
+                  retry: '#/components/schemas/RetryInvoiceRequest'
+                  review: '#/components/schemas/ReviewInvoiceRequest'
+            encoding:
+              invoice:
+                contentType: application/pdf
+            examples:
+              fresh:
+                summary: Fresh invoice processing
+                value:
+                  source_type: invoice_extraction
+                  invoice: invoice.pdf
+              retry:
+                summary: Retry the failed stage
+                value:
+                  source_type: retry
+                  request_id: REQ-2026-0001
+              review:
+                summary: Resume after human review
+                value:
+                  source_type: review
+                  request_id: REQ-2026-0001
+                  processing_stage: vendor_validation
+      responses:
+        '200':
+          description: Request accepted or processing completed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingSuccess'
+              examples:
+                fresh:
+                  summary: Fresh processing completed
+                  value:
+                    request_id: REQ-2026-0001
+                    source_type: invoice_extraction
+                    status: completed
+                    processing_stage: approval
+                    message: Invoice processed successfully.
+                    decision: approved
+                    remarks: All configured validations passed.
+                retry:
+                  summary: Failed stage retried successfully
+                  value:
+                    request_id: REQ-2026-0001
+                    source_type: retry
+                    status: completed
+                    processing_stage: extraction
+                    message: Failed stage retried successfully.
+                    decision: processing
+                    remarks: Processing will continue from the next stage.
+                review:
+                  summary: Processing resumed after review
+                  value:
+                    request_id: REQ-2026-0001
+                    source_type: review
+                    status: completed
+                    processing_stage: vendor_validation
+                    message: Processing resumed successfully.
+                    decision: approved
+                    review: approved
+                    remarks: Review outcome recorded and workflow resumed.
+                reviewRejected:
+                  summary: Review decision rejected
+                  value:
+                    request_id: REQ-2026-0001
+                    source_type: review
+                    status: rejected
+                    processing_stage: vendor_validation
+                    message: Review decision recorded; invoice processing rejected.
+                    decision: rejected
+                    review: rejected
+                    remarks: Reviewer rejected this processing stage.
+        '210':
+          description: Project-specific business outcome; invoice requires human review or is rejected by a configured business rule.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingBusinessOutcome'
+              examples:
+                humanReview:
+                  summary: Human review required
+                  value:
+                    request_id: REQ-2026-0002
+                    source_type: invoice_extraction
+                    status: human_review
+                    processing_stage: po_identification
+                    message: Invoice requires human review.
+                    decision: review
+                    remarks: Matching purchase order could not be determined confidently.
+                rejected:
+                  summary: Invoice rejected by business validation
+                  value:
+                    request_id: REQ-2026-0003
+                    source_type: invoice_extraction
+                    status: rejected
+                    processing_stage: approval
+                    message: Invoice rejected.
+                    decision: rejected
+                    remarks: Invoice number has already been processed.
+        '400':
+          description: Client-side request error, such as missing required input, invalid file, duplicate upload, or unknown request_id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingInput:
+                  value:
+                    error: Bad Request
+                    message: Required input is missing.
+                duplicateFile:
+                  value:
+                    error: Bad Request
+                    message: Duplicate file submitted.
+                invalidFile:
+                  value:
+                    error: Bad Request
+                    message: Unsupported or corrupted invoice file.
+                requestNotFound:
+                  value:
+                    error: Bad Request
+                    message: The supplied request_id was not found.
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Internal Server Error
+                message: An unexpected error occurred while processing the invoice.
+  /get_processing_invoice:
+    get:
+      tags: [Processing Status]
+      summary: Get invoice processing status and stage details
+      description: Retrieve the current status, completed stages, extracted data, and final decision for a processing request.
+      operationId: getProcessingInvoice
+      parameters:
+        - name: request_id
+          in: query
+          required: true
+          description: Request identifier returned by `POST /processing_invoice`.
+          schema:
+            type: string
+          example: REQ-2026-0001
+      responses:
+        '200':
+          description: Processing details retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingDetails'
+              example:
+                request_id: REQ-2026-0001
+                status: processing
+                current_stage: po_identification
+                stages:
+                  - stage: input_validation
+                    status: completed
+                    message: Input validated.
+                  - stage: preprocessing
+                    status: completed
+                    message: Document preprocessing completed.
+                  - stage: extraction
+                    status: completed
+                    message: Invoice fields extracted.
+                  - stage: po_identification
+                    status: in_progress
+                    message: Searching for a matching purchase order.
+                extracted_fields:
+                  vendor_name: Example Supplies
+                  invoice_number: INV-1001
+                  invoice_date: '2026-12-10'
+                  po_number: null
+                decision: processing
+                remarks: Purchase order identification is in progress.
+        '400':
+          description: Client-side request error, such as missing or unknown request_id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Bad Request
+                message: The supplied request_id was not found.
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Internal Server Error
+                message: Unable to retrieve processing details.
+  /Deduction:
+    post:
+      tags: [Deduction]
+      summary: Detect missing invoice fields
+      description: |
+        Internal API called by `processing_invoice` when required invoice fields
+        are missing. It receives the extracted document and missing-field list,
+        then runs the appropriate detection workflow(s).
+      operationId: deduction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeductionRequest'
+            example:
+              request_id: REQ-2026-0001
+              missing_fields:
+                - vendor_name
+                - po_number
+              extracted_document:
+                invoice_number: INV-1001
+                invoice_date: '2026-12-10'
+                vendor_name: null
+                po_number: null
+                items:
+                  - description: Laptop, 16GB RAM, 512GB SSD
+                    quantity: 2
+      responses:
+        '200':
+          description: Missing-field detection completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeductionSuccess'
+              example:
+                request_id: REQ-2026-0001
+                status: completed
+                detected_fields:
+                  vendor_name:
+                    value: Example Supplies
+                    confidence: 0.96
+                  po_number:
+                    value: PO-5001
+                    confidence: 0.91
+                unresolved_fields: []
+                remarks: Vendor and purchase order identified.
+        '210':
+          description: Detection completed but one or more fields could not be confidently identified; human review or business rejection may be required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeductionBusinessOutcome'
+              example:
+                request_id: REQ-2026-0001
+                status: human_review
+                detected_fields:
+                  vendor_name:
+                    value: Example Supplies
+                    confidence: 0.96
+                unresolved_fields:
+                  - po_number
+                remarks: No purchase order candidate met the configured confidence threshold.
+        '400':
+          description: Client-side request error, such as missing request_id, missing_fields, or extracted_document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Bad Request
+                message: Required deduction input is missing.
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Internal Server Error
+                message: Deduction workflow failed unexpectedly.
+components:
+  schemas:
+    InvoiceExtractionRequest:
+      type: object
+      required: [source_type, invoice]
+      properties:
+        source_type:
+          type: string
+          enum: [invoice_extraction]
+          description: Select new invoice extraction and processing.
+        invoice:
+          type: string
+          format: binary
+          description: Invoice PDF file to process.
+    RetryInvoiceRequest:
+      type: object
+      required: [source_type, request_id]
+      properties:
+        source_type:
+          type: string
+          enum: [retry]
+          description: Select retry of the failed stage.
+        request_id:
+          type: string
+          description: Existing request identifier. The backend identifies the failed stage from the saved processing state.
+          example: REQ-2026-0001
+    ReviewInvoiceRequest:
+      type: object
+      required: [source_type, request_id, processing_stage, review]
+      properties:
+        source_type:
+          type: string
+          enum: [review]
+          description: Select review decision for the specified processing stage.
+        request_id:
+          type: string
+          example: REQ-2026-0001
+        processing_stage:
+          type: string
+          description: Stage from which the workflow should resume.
+          example: vendor_validation
+        review:
+          type: string
+          enum: [approved, rejected]
+          description: Human review decision for the specified processing stage.
+    ProcessingSuccess:
+      type: object
+      required: [request_id, source_type, status, processing_stage, message, decision]
+      properties:
+        request_id:
+          type: string
+        source_type:
+          type: string
+          enum: [invoice_extraction, retry, review]
+        status:
+          type: string
+          example: completed
+        processing_stage:
+          type: string
+        message:
+          type: string
+        decision:
+          type: string
+          enum: [approved, processing, rejected]
+        review:
+          type: string
+          enum: [approved, rejected]
+          description: Present for the review flow.
+        remarks:
+          type: string
+    ProcessingBusinessOutcome:
+      type: object
+      required: [request_id, source_type, status, processing_stage, message, decision]
+      properties:
+        request_id:
+          type: string
+        source_type:
+          type: string
+          enum: [invoice_extraction, retry, review]
+        status:
+          type: string
+          enum: [human_review, rejected]
+        processing_stage:
+          type: string
+        message:
+          type: string
+        decision:
+          type: string
+          enum: [review, rejected]
+        remarks:
+          type: string
+    ProcessingDetails:
+      type: object
+      required: [request_id, status, stages]
+      properties:
+        request_id:
+          type: string
+        status:
+          type: string
+          enum: [processing, completed, human_review, rejected, failed]
+        current_stage:
+          type: string
+          nullable: true
+        stages:
+          type: array
+          items:
+            type: object
+            required: [stage, status]
+            properties:
+              stage:
+                type: string
+              status:
+                type: string
+                enum: [pending, in_progress, completed, failed, skipped, human_review]
+              message:
+                type: string
+        extracted_fields:
+          type: object
+          additionalProperties: true
+        decision:
+          type: string
+        remarks:
+          type: string
+    DeductionRequest:
+      type: object
+      required: [request_id, missing_fields, extracted_document]
+      properties:
+        request_id:
+          type: string
+          example: REQ-2026-0001
+        missing_fields:
+          type: array
+          items:
+            type: string
+          example: [vendor_name, po_number]
+        extracted_document:
+          type: object
+          description: Fields and line items extracted from the invoice. The object may contain additional invoice-specific properties.
+          additionalProperties: true
+    DetectedField:
+      type: object
+      properties:
+        value:
+          nullable: true
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+    DeductionSuccess:
+      type: object
+      required: [request_id, status, detected_fields, unresolved_fields]
+      properties:
+        request_id:
+          type: string
+        status:
+          type: string
+          enum: [completed]
+        detected_fields:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/DetectedField'
+        unresolved_fields:
+          type: array
+          items:
+            type: string
+        remarks:
+          type: string
+    DeductionBusinessOutcome:
+      type: object
+      required: [request_id, status, detected_fields, unresolved_fields]
+      properties:
+        request_id:
+          type: string
+        status:
+          type: string
+          enum: [human_review, rejected]
+        detected_fields:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/DetectedField'
+        unresolved_fields:
+          type: array
+          items:
+            type: string
+        remarks:
+          type: string
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string

@@ -1,0 +1,96 @@
+[
+  {
+    "po_item_id": "POI001",
+    "po_id": "PO001",
+    "item_description": "Laptop, 16GB RAM, 512GB SSD",
+    "quantity": 2,
+    "unit_price": 65000.0,
+    "amount": 130000.0,
+    "invoiced_quantity": 0.0
+  },
+  {
+    "po_item_id": "POI002",
+    "po_id": "PO001",
+    "item_description": "Wireless mouse",
+    "quantity": 10,
+    "unit_price": 1500.0,
+    "amount": 15000.0,
+    "invoiced_quantity": 0.0
+  },
+  {
+    "po_item_id": "POI003",
+    "po_id": "PO002",
+    "item_description": "Office chair, ergonomic",
+    "quantity": 4,
+    "unit_price": 20000.0,
+    "amount": 80000.0,
+    "invoiced_quantity": 1.0
+  },
+  {
+    "po_item_id": "POI004",
+    "po_id": "PO003",
+    "item_description": "A4 paper ream",
+    "quantity": 100,
+    "unit_price": 500.0,
+    "amount": 50000.0,
+    "invoiced_quantity": 100.0
+  },
+  {
+    "po_item_id": "POI005",
+    "po_id": "PO004",
+    "item_description": "Web Design",
+    "quantity": 1,
+    "unit_price": 85.0,
+    "amount": 85.0,
+    "invoiced_quantity": 1.0,
+    "updated_at": "2026-12-18T09:28:21.398797+00:00",
+    "updated_by": "system"
+  },
+  {
+    "po_item_id": "POI006",
+    "po_id": "PO005",
+    "item_description": "Backend Design",
+    "quantity": 1,
+    "unit_price": 85.0,
+    "amount": 85.0,
+    "invoiced_quantity": 1.0,
+    "updated_at": "2026-12-18T09:55:10.487677+00:00",
+    "updated_by": "system"
+  },
+  {
+    "po_item_id": "POI007",
+    "po_id": "PO006",
+    "item_description": "Logo Design",
+    "quantity": 5,
+    "unit_price": 200.0,
+    "amount": 1000.0,
+    "invoiced_quantity": 0.0
+  },
+  {
+    "po_item_id": "POI008",
+    "po_id": "PO006",
+    "item_description": "Packaging Design",
+    "quantity": 4,
+    "unit_price": 300.0,
+    "amount": 1200.0,
+    "invoiced_quantity": 0.0
+  },
+  {
+    "po_item_id": "POI009",
+    "po_id": "PO006",
+    "item_description": "Poster Design",
+    "quantity": 10,
+    "unit_price": 150.0,
+    "amount": 1500.0,
+    "invoiced_quantity": 0.0
+  },
+  {
+    "po_item_id": "POI010",
+    "po_id": "PO006",
+    "item_description": "Brochure",
+    "quantity": 10,
+    "unit_price": 150.0,
+    "amount": 1500.0,
+    "invoiced_quantity": 0.0
+  }
+]

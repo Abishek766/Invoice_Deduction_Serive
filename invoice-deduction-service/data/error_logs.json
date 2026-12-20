@@ -1,0 +1,10 @@
+[
+  {
+    "error_id": "ERR-ddee2e98-3966-4096-a0c4-bacf7a5ad411",
+    "request_id": "REQ-2026-0002",
+    "processing_stage": "po_identification",
+    "error_type": "GroqAPIError",
+    "error_message": "Groq API returned HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m3kv2nn9emt8ntqace7795z7` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5082, Requested 2931. Please try again in 97.499999ms. Need more tokens? Upgrade to Dev Tier today at https://",
+    "created_at": "2026-12-17T11:37:32.996457Z"
+  }
+]

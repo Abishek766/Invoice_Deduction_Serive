@@ -1,0 +1,120 @@
+
+@startuml
+
+' Invoice Processing System - Entity Relationship Diagram
+hide circle
+skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #F8F9FA
+  BorderColor #495057
+}
+
+entity "vendors" as vendors {
+  * vendor_id : PK
+  --
+  vendor_name
+  gst_number
+  contact_details
+  approval_status
+}
+
+entity "purchase_orders" as purchase_orders {
+  * po_id : PK
+  --
+  vendor_id : FK
+  po_number
+  po_date
+  status
+  total_amount
+}
+
+entity "purchase_order_items" as po_items {
+  * po_item_id : PK
+  --
+  po_id : FK
+  item_description
+  quantity
+  unit_price
+  amount
+}
+
+entity "invoices" as invoices {
+  * invoice_id : PK
+  --
+  vendor_id : FK
+  po_id : FK, nullable
+  invoice_number
+  invoice_date
+  file_path
+  checksum
+  total_amount
+}
+
+entity "invoice_items" as invoice_items {
+  * invoice_item_id : PK
+  --
+  invoice_id : FK
+  item_description
+  quantity
+  unit_price
+  amount
+}
+
+entity "requests" as requests {
+  * request_id : PK
+  --
+  source_type
+  processing_stage
+  extracted fields
+  status
+  created_at
+  updated_at
+}
+
+entity "reviews" as reviews {
+  * review_id : PK
+  --
+  request_id : FK
+  processing_stage
+  review : approved / rejected
+  remarks
+  reviewed_at
+}
+
+entity "error_logs" as error_logs {
+  * error_id : PK
+  --
+  request_id : FK
+  processing_stage
+  error_type
+  error_message
+  created_at
+}
+
+entity "llm_logs" as llm_logs {
+  * log_id : PK
+  --
+  request_id : FK
+  processing_stage
+  model_name
+  input_tokens
+  output_tokens
+  processing_time
+  created_at
+}
+
+vendors ||--o{ purchase_orders : has
+purchase_orders ||--o{ po_items : contains
+vendors ||--o{ invoices : issues
+purchase_orders |o--o{ invoices : referenced_by
+invoices ||--o{ invoice_items : contains
+requests ||--o{ reviews : has
+requests ||--o{ error_logs : records
+requests ||--o{ llm_logs : records
+
+note bottom of requests
+  Requests are independent of invoices.
+  No invoice_id foreign key is stored here.
+end note
+
+@enduml
